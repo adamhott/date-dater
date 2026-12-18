@@ -14,7 +14,7 @@ struct ProfileView: View {
                             .frame(width: 84, height: 84)
                             .background(
                                 LinearGradient(
-                                    colors: [Theme.ink, Theme.terracotta],
+                                    colors: [Theme.violet, Theme.violetFade],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 ),

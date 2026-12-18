@@ -56,11 +56,7 @@ struct TicketPassView: View {
         ScrollView {
             VStack(spacing: 0) {
                 ZStack(alignment: .bottomLeading) {
-                    LinearGradient(
-                        colors: [ticket.event.wash.top, ticket.event.wash.bottom],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+                    Theme.eventGradient
                     VStack(alignment: .leading, spacing: 6) {
                         Text("VESPER")
                             .font(.caption.weight(.bold))

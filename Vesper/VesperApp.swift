@@ -8,7 +8,8 @@ struct VesperApp: App {
         WindowGroup {
             MainTabView()
                 .environment(model)
-                .tint(Theme.terracotta)
+                .tint(Theme.violet)
+                .preferredColorScheme(.dark)
         }
     }
 }

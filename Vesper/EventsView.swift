@@ -28,19 +28,32 @@ struct EventsView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("vesper")
-                .font(.system(size: 34, weight: .medium, design: .serif))
-                .foregroundStyle(Theme.ink)
-            Text("Chicago nights · ages 21–25")
-                .font(.subheadline)
-                .foregroundStyle(Theme.mist)
-            Text("Women complimentary. Men $25.")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.ink)
-                .padding(.top, 4)
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("vesper")
+                    .font(.system(size: 34, weight: .medium, design: .serif))
+                    .foregroundStyle(Theme.ink)
+                Text("Chicago nights · ages 21–25")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.mist)
+                Text("Women complimentary. Men $25.")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                    .padding(.top, 4)
+            }
+            Spacer(minLength: 8)
+            NavigationLink {
+                VenueHubView()
+            } label: {
+                Text("Venue Hub")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(Color.white, in: Capsule())
+            }
+            .buttonStyle(.plain)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 8)
     }
 
@@ -63,10 +76,10 @@ struct EventsView: View {
         Button(action: action) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(selected ? .white : Theme.ink)
+                .foregroundStyle(.white)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(selected ? Theme.ink : Theme.paper, in: Capsule())
+                .background(selected ? Theme.violet : Theme.paper, in: Capsule())
                 .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
         }
         .buttonStyle(.plain)
@@ -79,37 +92,27 @@ struct EventCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .bottomLeading) {
-                LinearGradient(
-                    colors: [event.wash.top, event.wash.bottom],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+            ZStack(alignment: .topTrailing) {
                 Image(systemName: event.symbol)
                     .font(.system(size: 110, weight: .ultraLight))
                     .foregroundStyle(.white.opacity(0.22))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .padding(16)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(event.shortDate.uppercased())
-                        .font(.caption.weight(.bold))
-                        .tracking(0.8)
-                    Text(event.title)
-                        .font(.system(size: 30, weight: .medium, design: .serif))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(.white)
-                .padding(18)
             }
-            .frame(height: 188)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .frame(height: 120)
 
             VStack(alignment: .leading, spacing: 10) {
+                Text(event.shortDate.uppercased())
+                    .font(.caption.weight(.bold))
+                    .tracking(0.8)
+                Text(event.title)
+                    .font(.system(size: 30, weight: .medium, design: .serif))
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(event.venue)
                     .font(.headline)
-                    .foregroundStyle(Theme.ink)
                 Text("\(event.neighborhood) · \(event.timeLine)")
                     .font(.subheadline)
-                    .foregroundStyle(Theme.mist)
+                    .foregroundStyle(.white.opacity(0.78))
                 HStack(spacing: 8) {
                     pricePill("Women", "Free")
                     pricePill("Men", "$25")
@@ -117,34 +120,116 @@ struct EventCard: View {
                     if reserved {
                         Text("Going")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(Theme.sage)
                     } else {
                         Text("\(event.going) going")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.mist)
+                            .foregroundStyle(.white.opacity(0.78))
                     }
                 }
             }
-            .padding(16)
+            .foregroundStyle(.white)
+            .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.paper)
         }
+        .background(Theme.eventGradient)
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(Theme.line, lineWidth: 1))
-        .shadow(color: Theme.ink.opacity(0.08), radius: 16, y: 8)
     }
 
     private func pricePill(_ who: String, _ price: String) -> some View {
         HStack(spacing: 4) {
             Text(who)
-                .foregroundStyle(Theme.mist)
             Text(price)
-                .foregroundStyle(price == "Free" ? Theme.sage : Theme.ink)
+                .fontWeight(.bold)
         }
         .font(.caption.weight(.semibold))
+        .foregroundStyle(.black)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(Theme.canvas, in: Capsule())
+        .background(Theme.gold, in: Capsule())
+    }
+}
+
+struct VenueHubView: View {
+    @State private var venueName = ""
+    @State private var ownerName = ""
+    @State private var email = ""
+    @State private var phone = ""
+    @State private var neighborhood = ""
+    @State private var submitted = false
+
+    private var canSubmit: Bool {
+        !venueName.trimmingCharacters(in: .whitespaces).isEmpty
+            && !ownerName.trimmingCharacters(in: .whitespaces).isEmpty
+            && email.contains("@")
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                Text("Host the room. We bring the night.")
+                    .font(Theme.serif(.title2))
+                    .foregroundStyle(Theme.ink)
+
+                Text("Vesper fills a venue with people who already decided to go out. Guests are 21–25, they reserve ahead of time, and they arrive for a seated supper, a roof, a gallery, or a dance floor — not a drop-in crowd. Women are complimentary, so the room stays balanced. Men pay $25, so the night has a door. You keep the bar, the kitchen, and the room. We handle the guest list, the dress code, and the reason they got dressed.")
+                    .font(.body)
+                    .foregroundStyle(Theme.mist)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if submitted {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Request received")
+                            .font(.headline)
+                            .foregroundStyle(.black)
+                        Text("We’ll write \(ownerName) at \(email) about dates for \(venueName).")
+                            .font(.subheadline)
+                            .foregroundStyle(.black.opacity(0.75))
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.gold, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                } else {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("For venue owners")
+                            .font(.headline)
+                            .foregroundStyle(Theme.ink)
+                        field("Venue name", text: $venueName)
+                        field("Your name", text: $ownerName)
+                        field("Email", text: $email)
+                            .textInputAutocapitalization(.never)
+                            .keyboardType(.emailAddress)
+                        field("Phone", text: $phone)
+                            .keyboardType(.phonePad)
+                        field("Neighborhood", text: $neighborhood)
+                        Button {
+                            submitted = true
+                        } label: {
+                            Text("Submit")
+                                .font(.headline)
+                                .foregroundStyle(.black)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 14)
+                                .background(Theme.gold, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!canSubmit)
+                        .opacity(canSubmit ? 1 : 0.45)
+                    }
+                }
+            }
+            .padding(20)
+        }
+        .background(Theme.canvas)
+        .navigationTitle("Venue Hub")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func field(_ title: String, text: Binding<String>) -> some View {
+        TextField(title, text: text)
+            .textFieldStyle(.plain)
+            .foregroundStyle(Theme.ink)
+            .padding(14)
+            .background(Theme.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.line, lineWidth: 1))
     }
 }
 
@@ -263,7 +348,7 @@ struct EventDetailView: View {
 
     private var hero: some View {
         ZStack(alignment: .bottomLeading) {
-            LinearGradient(colors: [event.wash.top, event.wash.bottom], startPoint: .topLeading, endPoint: .bottomTrailing)
+            Theme.eventGradient
             Image(systemName: event.symbol)
                 .font(.system(size: 120, weight: .ultraLight))
                 .foregroundStyle(.white.opacity(0.25))
@@ -379,7 +464,11 @@ struct ReserveSheet: View {
             .foregroundStyle(selected ? .white : Theme.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
-            .background(selected ? Theme.ink : Theme.canvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(selected ? Theme.violet : Theme.canvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(selected ? Color.clear : Theme.line, lineWidth: 1)
+            )
         }
         .buttonStyle(.plain)
     }
