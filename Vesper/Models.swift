@@ -84,18 +84,24 @@ struct NightEvent: Identifiable, Hashable {
     let wash: Wash
     let guests: [Person]
 
-    var dateLine: String {
-        starts.formatted(.dateTime.weekday(.wide).month(.wide).day())
-    }
-
-    var shortDate: String {
-        starts.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
-    }
-
+    var dateLine: String { ChicagoClock.longDay.string(from: starts) }
+    var shortDate: String { ChicagoClock.shortDay.string(from: starts) }
     var timeLine: String {
-        let start = starts.formatted(date: .omitted, time: .shortened)
-        let end = ends.formatted(date: .omitted, time: .shortened)
-        return "\(start) – \(end)"
+        "\(ChicagoClock.time.string(from: starts)) – \(ChicagoClock.time.string(from: ends))"
+    }
+}
+
+enum ChicagoClock {
+    static let shortDay = make("EEE, MMM d")
+    static let longDay = make("EEEE, MMMM d, yyyy")
+    static let time = make("h:mm a")
+
+    private static func make(_ format: String) -> DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.timeZone = TimeZone(identifier: "America/Chicago")
+        formatter.dateFormat = format
+        return formatter
     }
 }
 
