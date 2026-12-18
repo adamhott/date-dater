@@ -367,14 +367,14 @@ struct EventDetailView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title.uppercased())
                 .font(.caption2.weight(.bold))
-                .foregroundStyle(Theme.mist)
+                .foregroundStyle(.black.opacity(0.62))
             Text(value)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.ink)
+                .foregroundStyle(.black)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Theme.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Theme.gold, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func detailRow(_ title: String, _ value: String) -> some View {
